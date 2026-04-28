@@ -1,0 +1,1 @@
+/nix/store/3y78pfg3kvz6aj291c1y6fwpgd3i486j-nixos-system-nixos-26.05.20260227.dd9b079
