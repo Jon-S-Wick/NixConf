@@ -17,7 +17,7 @@
     # inputs.hydenix.nixosModules.default
     # ./modules/system # Your custom system modules
     inputs.nixos-hardware.nixosModules.common-gpu-nvidia # NVIDIA
-    inputs.nixos-hardware.nixosModules.common-cpu-intel # Intel CPUs
+    inputs.nixos-hardware.nixosModules.common-cpu-amd # amd
 
     inputs.nixos-hardware.nixosModules.common-pc-laptop # Laptops
     inputs.nixos-hardware.nixosModules.common-pc-ssd # SSD storage
@@ -36,60 +36,60 @@
   nixpkgs.config.allowUnfree = true;
 
   boot = {
-    initrd.systemd.network.wait-online.enable = false;
+    initrd.systemd = {
+      enable = true;
+      network.wait-online.enable = false;
+    };
 
     loader = {
-      systemd-boot.enable = false;
+      systemd-boot.enable = true;
       efi = {
-        # canTouchEfiVariables = true;
-        efiSysMountPoint = "/boot/efi"; # ← use the same mount point here.
-
+        canTouchEfiVariables = true;
+        efiSysMountPoint = "/boot/efi";
       };
-      grub = {
-        enable = true;
-        efiSupport = true;
-        device = "nodev";
-        useOSProber = true;
-        efiInstallAsRemovable = true;
-
-        # copyKernels = false;
-        # device = "/dev/nvme0n1p1";
-
-        minegrub-theme = {
-          enable = true;
-          splash = "100% Flakes!";
-          background = "background_options/1.8  - [Classic Minecraft].png";
-          boot-options-count = 4;
-        };
-      };
+      # grub = {
+      #   enable = true;
+      #   efiSupport = true;
+      #   device = "nodev";
+      #   useOSProber = true;
+      #   efiInstallAsRemovable = true;
+      #   minegrub-theme = {
+      #     enable = true;
+      #     splash = "100% Flakes!";
+      #     background = "background_options/1.8  - [Classic Minecraft].png";
+      #     boot-options-count = 4;
+      #   };
+      # };
     };
     #       consoleLogLevel = 3;
     #
     # kernelPackages = pkgs.linuxPackages_zen;
-    kernelPackages = pkgs.linuxPackages_latest;
-    #   initrd = {
-    #     kernelModules = [ "nvidia" ];
-    #   };
+    kernelPackages = pkgs.linuxPackages_zen;
+    initrd = {
+      compressor = "zstd";
+      kernelModules = [ ];
+    };
     kernelModules = [
       "nvidia"
       # "asus_wmi"
     ];
     kernelParams = [
       "quiet"
+      "nowatchdog"
+      "mitigations=off"
       "pcie_aspm=force"
+      "pcie_aspm.policy=powersave"
 
       "splash"
       "boot.shell_on_fail"
       "drm_kms_helper.poll=0"
-      "usbcore.autosuspend=-2"
 
       "rd.systemd.show_status=false"
       "rd.udev.log_level=3"
       "vt.global_cursor_default=0"
+      "mem_sleep_default=deep"
     ];
     #   # extraModulePackages = [ config.boot.kernelPackages.nvidia_x11 ];
-    # loader.systemd-boot.enable = true;
-    # loader.efi.canTouchEfiVariables = true;
     plymouth = {
       enable = true;
       theme = "dna";
@@ -101,10 +101,6 @@
       ];
     };
   };
-  systemd.sleep.extraConfig = ''
-    SuspendMode=deep
-  '';
-
   swapDevices = [
     {
       device = "/dev/nvme0n1p4";
@@ -117,14 +113,18 @@
   #   memoryPercent = 10; # Adjust this based on your RAM size
   # };
   #
-  powerManagement.enable = true;
+  powerManagement = {
+    enable = true;
+  };
+
   hardware = {
+    nvidia-container-toolkit.enable = true;
     enableRedistributableFirmware = true;
     graphics = {
       enable = true;
       enable32Bit = true;
       extraPackages = with pkgs; [
-        nvidia-vaapi-driver
+        # nvidia-vaapi-driver
         libva-vdpau-driver
         libvdpau-va-gl
         mesa
@@ -137,6 +137,9 @@
       nvidiaSettings = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
       powerManagement.enable = true;
+      # powerManagement.cpuFreqGovernor = "powersave";
+      # powerManagement.cpuFreqOnAC = "performance";
+      # powerManagement.cpuFreqOnBattery = "powersave";
       powerManagement.finegrained = true;
       prime = {
         offload.enable = true;
@@ -154,12 +157,14 @@
   services.udev.extraRules = ''
     # Disable USB wake for ports your monitor uses
     ACTION=="add", SUBSYSTEM=="usb", ATTR{power/wakeup}="disabled"
+    # Force webcam auto-suspend
+    SUBSYSTEM=="usb", ATTR{idVendor}=="3277", ATTR{idProduct}=="0018", ATTR{power/control}="auto"
   '';
 
   security = {
     rtkit.enable = true; # Enable RealtimeKit for audio purposes
     polkit.enable = true;
-    # pam.howdy.enable = true;
+
 
   };
 
@@ -180,6 +185,7 @@
       wantedBy = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
     };
+
   };
 
   nix.settings.experimental-features = [

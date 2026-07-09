@@ -30,7 +30,19 @@
     catppuccin-sddm
   ];
   services = {
-    gnome.gnome-keyring.enable = true; # howdy.enable = true;
+    # adguardhome.enable = true;
+    gnome.gnome-keyring.enable = true;
+    howdy = {
+      enable = true;
+      control = "sufficient";
+      settings = {
+        core = {
+          detection_notice = true;
+          no_confirmation = false;
+          timeout_notice = true;
+        };
+      };
+    };
     linux-enable-ir-emitter.enable = true;
     nextdns.enable = true;
     thermald.enable = true;
@@ -41,25 +53,28 @@
     desktopManager.plasma6.enable = true;
     teamviewer.enable = true;
     asusd.enable = true;
-    # power-profiles-daemon.enable = false;
+    auto-cpufreq.enable = true;
+    power-profiles-daemon.enable = false;
     flatpak.enable = true;
     openssh.enable = true;
 
     tlp = {
       enable = false;
-      # settings = {
-      #   CPU_SCALING_GOVERNOR_ON_AC = "performance";
-      #   CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
-      #
-      #   CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
-      #   CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
-      #
-      #   CPU_MIN_PERF_ON_AC = 0;
-      #   CPU_MAX_PERF_ON_AC = 90;
-      #   CPU_MIN_PERF_ON_BAT = 0;
-      #   CPU_MAX_PERF_ON_BAT = 15;
-      #
-      # };
+      settings = {
+        CPU_SCALING_GOVERNOR_ON_AC = "performance";
+        CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+
+        CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
+        CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
+
+        CPU_MIN_PERF_ON_AC = 0;
+        CPU_MAX_PERF_ON_AC = 90;
+        CPU_MIN_PERF_ON_BAT = 0;
+        CPU_MAX_PERF_ON_BAT = 15;
+        USB_AUTOSUSPEND = 1;
+        USB_EXCLUDE_AUDIO = 1;
+        USB_EXCLUDE_PHONE = 1;
+      };
     };
     xserver = {
       enable = true;
@@ -81,29 +96,6 @@
       pulse.enable = true;
       wireplumber = {
         enable = true;
-        extraConfig = {
-          "audio-policy" = {
-            "monitor.alsa.rules" = [
-              {
-                matches = [
-                  {
-                    "node.name" = "~alsa_output.*hdmi.*";
-                  }
-                ];
-                actions = {
-                  update-props = {
-                    # Lower priority so they aren't auto-selected
-                    "priority.session" = 1;
-                    "priority.driver" = 1;
-
-                    # Optional: hide from most apps unless explicitly used
-                    "node.nick" = "HDMI (inactive)";
-                  };
-                };
-              }
-            ];
-          };
-        };
       };
       audio.enable = true;
       jack.enable = false;

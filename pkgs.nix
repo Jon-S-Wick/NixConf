@@ -8,8 +8,13 @@
 
   ];
   environment.systemPackages = with pkgs; [
+    jdk25
+
     overskride
+    bluez-tools
+    bluez
     gnumake
+    sratoolkit
     gparted-full
     bitwarden-cli
     libglut
@@ -25,6 +30,8 @@
     kdePackages.akonadi-import-wizard
 
     steam
+    openrgb
+    ffmpeg-full
     dpkg
     nix-ld
     wine64
