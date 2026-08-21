@@ -82,12 +82,12 @@
 
       "splash"
       "boot.shell_on_fail"
-      "drm_kms_helper.poll=0"
 
       "rd.systemd.show_status=false"
       "rd.udev.log_level=3"
       "vt.global_cursor_default=0"
       "mem_sleep_default=deep"
+      "gpiolib_acpi.ignore_interrupt=AMDI0030:00@24"
     ];
     #   # extraModulePackages = [ config.boot.kernelPackages.nvidia_x11 ];
     plymouth = {
@@ -117,6 +117,12 @@
     enable = true;
   };
 
+  services.logind = {
+    lidSwitch = "ignore";
+    lidSwitchExternalPower = "ignore";
+    lidSwitchDocked = "ignore";
+  };
+
   hardware = {
     nvidia-container-toolkit.enable = true;
     enableRedistributableFirmware = true;
@@ -140,9 +146,10 @@
       # powerManagement.cpuFreqGovernor = "powersave";
       # powerManagement.cpuFreqOnAC = "performance";
       # powerManagement.cpuFreqOnBattery = "powersave";
-      powerManagement.finegrained = true;
+      # powerManagement.finegrained = true; # Disabled: conflicts with reverseSync display output
       prime = {
         offload.enable = true;
+        reverseSync.enable = true;
         amdgpuBusId = "PCI:65:0:0";
         nvidiaBusId = "PCI:1:0:0";
       };
@@ -157,8 +164,15 @@
   services.udev.extraRules = ''
     # Disable USB wake for ports your monitor uses
     ACTION=="add", SUBSYSTEM=="usb", ATTR{power/wakeup}="disabled"
-    # Force webcam auto-suspend
-    SUBSYSTEM=="usb", ATTR{idVendor}=="3277", ATTR{idProduct}=="0018", ATTR{power/control}="auto"
+    # Disable PCIe wake on the root port hosting the NVIDIA dGPU (0000:00:01.1 / ACPI GPP0).
+    # HDMI into the dGPU generates a PME that wakes the system right after suspend.
+    ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:00:01.1", ATTR{power/wakeup}="disabled"
+    # Prevent webcam auto-suspend (needed for howdy facial recognition)
+    SUBSYSTEM=="usb", ATTR{idVendor}=="3277", ATTR{idProduct}=="0018", ATTR{power/control}="on"
+    # External Logitech webcam power management
+    SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="081b", ATTR{power/control}="on"
+    # Persistent name for the IR camera (used by howdy fallback)
+    KERNEL=="video[0-9]*", SUBSYSTEM=="video4linux", ATTRS{interface}=="USB2.0 IR UVC WebCam", ATTR{index}=="0", SYMLINK+="ir-camera"
   '';
 
   security = {
@@ -242,6 +256,7 @@
       "wheel"
       "libvirtd"
       "kvm"
+      "video"
     ];
   };
   xdg.portal = {

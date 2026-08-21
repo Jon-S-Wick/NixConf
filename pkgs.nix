@@ -9,6 +9,8 @@
   ];
   environment.systemPackages = with pkgs; [
     jdk25
+    podman
+    apptainer
 
     overskride
     bluez-tools

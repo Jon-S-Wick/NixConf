@@ -70,6 +70,9 @@
                     border_size = 2
                           }
 
+                    bindl=,switch:on:Lid Switch, exec, lid-switch
+                    bindl=,switch:off:Lid Switch, exec, lid-unswitch
+
                     "; # extra config appended to userprefs.conf
         keybindings = {
           enable = true; # enable keybindings configurations
