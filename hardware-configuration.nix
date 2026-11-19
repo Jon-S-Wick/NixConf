@@ -43,9 +43,15 @@
     ];
   };
 
+  # fileSystems."/mnt/sda/sda1" = {
+  #   device = "/dev/disk/by-uuid/BAB077C2B07783A3";
+  #   fsType = "ntfs";
+  # };
   fileSystems."/mnt/sda/sda1" = {
     device = "/dev/disk/by-uuid/BAB077C2B07783A3";
     fsType = "ntfs";
+    options = [ "nofail" ];
+    noCheck = true;
   };
 
   swapDevices = [ ];

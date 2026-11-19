@@ -62,6 +62,18 @@ in
     # lidUnswitch
   ];
   services = {
+
+    anyconnect-webauth = {
+      enable = true;
+      connections = {
+        work = {
+          gateway = "remotevpn.wwu.edu";
+          connectionName = "Work VPN"; # optional, defaults to the attribute name
+        };
+      };
+    };
+    tailscale.enable = true;
+    gvfs.enable = true;
     # adguardhome.enable = true;
     gnome.gnome-keyring.enable = true;
     howdy = {
@@ -75,6 +87,7 @@ in
         };
         video = {
           device_path = "/dev/howdy-cam";
+          timeout = 1.5;
         };
       };
     };
@@ -230,15 +243,45 @@ in
       };
     };
   };
+  systemd.services = {
 
-  systemd.services.update-howdy-cam = {
-    description = "Update howdy camera symlink based on available cameras";
-    before = [ "display-manager.service" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${updateHowdyCam}";
-      RemainAfterExit = true;
+    monique-resume-apply = {
+      description = "Re-apply monitor config after wake (DP monitor comes back blank)";
+      wantedBy = [ "resume.target" ];
+      after = [ "resume.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        User = "jonwick";
+        Group = "users";
+        Environment = "XDG_RUNTIME_DIR=/run/user/1000";
+      };
+      script = ''
+        # Monitors come back one at a time after resume; reload until DP-2 has a real mode.
+        for _ in 1 2 3 4; do
+          /run/current-system/sw/bin/hyprctl reload >/dev/null 2>&1 || exit 0
+          ${pkgs.coreutils}/bin/sleep 2
+        done
+      '';
+    };
+    update-howdy-cam = {
+      description = "Update howdy camera symlink based on available cameras";
+      before = [ "display-manager.service" ];
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${updateHowdyCam}";
+        RemainAfterExit = true;
+      };
+    };
+    hibernate-image-size = {
+      description = "Raise hibernate image cap to fit 32G swap";
+      wantedBy = [ "multi-user.target" ];
+      before = [ "systemd-hibernate.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${pkgs.coreutils}/bin/sh -c 'echo 25769803776 > /sys/power/image_size'";
+      };
     };
   };
 

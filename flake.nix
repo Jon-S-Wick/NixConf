@@ -9,6 +9,7 @@
   # };
 
   inputs = {
+
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     # nixpkgs.url = "nixpkgs/release-25.11";
     # custom-sddm.url = "github:/Jon-S-Wick/sddm-astronaut-theme";
@@ -41,10 +42,6 @@
       url = "github:KZDKM/Hyprspace";
       inputs.hyprland.follows = "hyprland";
     };
-    nixy-wallpapers = {
-      url = "github:anotherhadi/nixy-wallpapers";
-      flake = false;
-    };
     # customHome.url = "git+https://github.com/Jon-S-Wick/home-manager.git";
     openconnect-sso.url = "git+https://github.com/jcszymansk/openconnect-sso.git";
     hyprland.url = "git+https://github.com/hyprwm/Hyprland?submodules=1";
@@ -57,6 +54,8 @@
     };
     nur.url = "github:nix-community/NUR";
     hydenix.url = "github:richen604/hydenix";
+
+    anyconnect-webauth.url = "github:z10n-dev/nixos-anyconnect-webauth";
 
   };
 
@@ -145,6 +144,7 @@
         };
         modules = [
           ./configuration.nix
+          inputs.anyconnect-webauth.nixosModules.default
 
           (
             { pkgs, ... }:

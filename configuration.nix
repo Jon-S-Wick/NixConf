@@ -36,35 +36,36 @@
   nixpkgs.config.allowUnfree = true;
 
   boot = {
-    initrd.systemd = {
-      enable = true;
-      network.wait-online.enable = false;
-    };
+    resumeDevice = "/dev/disk/by-uuid/6288ce3a-e9b2-46e6-9d47-9e69e6c41d76";
+    # initrd.systemd = {
+    #   enable = false;
+    #   network.wait-online.enable = false;
+    # };
 
     loader = {
-      systemd-boot.enable = true;
+      # systemd-boot.enable = false;
       efi = {
         canTouchEfiVariables = true;
         efiSysMountPoint = "/boot/efi";
       };
-      # grub = {
-      #   enable = true;
-      #   efiSupport = true;
-      #   device = "nodev";
-      #   useOSProber = true;
-      #   efiInstallAsRemovable = true;
-      #   minegrub-theme = {
-      #     enable = true;
-      #     splash = "100% Flakes!";
-      #     background = "background_options/1.8  - [Classic Minecraft].png";
-      #     boot-options-count = 4;
-      #   };
-      # };
+      grub = {
+        enable = true;
+        efiSupport = true;
+        device = "nodev";
+        useOSProber = true;
+        # efiInstallAsRemovable = true;
+        minegrub-theme = {
+          enable = true;
+          splash = "100% Flakes!";
+          background = "background_options/1.8  - [Classic Minecraft].png";
+          boot-options-count = 4;
+        };
+      };
     };
     #       consoleLogLevel = 3;
     #
     # kernelPackages = pkgs.linuxPackages_zen;
-    kernelPackages = pkgs.linuxPackages_zen;
+    kernelPackages = pkgs.linuxPackages_testing;
     initrd = {
       compressor = "zstd";
       kernelModules = [ ];
@@ -79,6 +80,7 @@
       "mitigations=off"
       "pcie_aspm=force"
       "pcie_aspm.policy=powersave"
+      "amdgpu.gpu_recovery=1"
 
       "splash"
       "boot.shell_on_fail"
@@ -86,7 +88,6 @@
       "rd.systemd.show_status=false"
       "rd.udev.log_level=3"
       "vt.global_cursor_default=0"
-      "mem_sleep_default=deep"
       "gpiolib_acpi.ignore_interrupt=AMDI0030:00@24"
     ];
     #   # extraModulePackages = [ config.boot.kernelPackages.nvidia_x11 ];
@@ -163,30 +164,40 @@
   };
   services.udev.extraRules = ''
     # Disable USB wake for ports your monitor uses
-    ACTION=="add", SUBSYSTEM=="usb", ATTR{power/wakeup}="disabled"
-    # Disable PCIe wake on the root port hosting the NVIDIA dGPU (0000:00:01.1 / ACPI GPP0).
-    # HDMI into the dGPU generates a PME that wakes the system right after suspend.
-    ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:00:01.1", ATTR{power/wakeup}="disabled"
-    # Prevent webcam auto-suspend (needed for howdy facial recognition)
-    SUBSYSTEM=="usb", ATTR{idVendor}=="3277", ATTR{idProduct}=="0018", ATTR{power/control}="on"
-    # External Logitech webcam power management
-    SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="081b", ATTR{power/control}="on"
-    # Persistent name for the IR camera (used by howdy fallback)
-    KERNEL=="video[0-9]*", SUBSYSTEM=="video4linux", ATTRS{interface}=="USB2.0 IR UVC WebCam", ATTR{index}=="0", SYMLINK+="ir-camera"
+        ACTION=="add", SUBSYSTEM=="usb", ATTR{power/wakeup}="disabled"
+        # ...except the external keyboard (6d66:8888) and its two hub parents.
+        ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="6d66", ATTR{idProduct}=="8888", ATTR{power/wakeup}="enabled"
+        ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0608", ATTR{power/wakeup}="enabled"
+        ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="065f", ATTR{idProduct}=="f816", ATTR{power/wakeup}="enabled"
+        # Disable PCIe wake on the root port hosting the NVIDIA dGPU (0000:00:01.1 / ACPI GPP0).
+        # HDMI into the dGPU generates a PME that wakes the system right after suspend.
+        ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:00:01.1", ATTR{power/wakeup}="disabled"
+        # Prevent webcam auto-suspend (needed for howdy facial recognition)
+        SUBSYSTEM=="usb", ATTR{idVendor}=="3277", ATTR{idProduct}=="0018", ATTR{power/control}="on"
+        # External Logitech webcam power management
+        SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="081b", ATTR{power/control}="on"
+        # Persistent name for the IR camera (used by howdy fallback)
+        KERNEL=="video[0-9]*", SUBSYSTEM=="video4linux", ATTRS{interface}=="USB2.0 IR UVC WebCam", ATTR{index}=="0", SYMLINK+="ir-camera"
   '';
 
   security = {
     rtkit.enable = true; # Enable RealtimeKit for audio purposes
     polkit.enable = true;
-
+    pam.services = {
+      login.rules.auth.howdy.order = config.security.pam.services.login.rules.auth.unix.order + 10;
+      kde.rules.auth.howdy.order = config.security.pam.services.kde.rules.auth.unix.order + 10;
+    };
 
   };
-
-  virtualisation.docker = {
-    enable = true;
-    enableOnBoot = false;
+  users.extraGroups.vboxusers.members = [ "jonwick" ];
+  virtualisation = {
+    virtualbox.host.enable = true;
+    docker = {
+      enable = true;
+      enableOnBoot = false;
+    };
+    libvirtd.enable = true;
   };
-  virtualisation.libvirtd.enable = true;
   systemd = {
     # services.docker = {
     #   after = [ "network.target" ];

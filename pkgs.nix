@@ -8,130 +8,149 @@
 
   ];
   environment.systemPackages = with pkgs; [
-    jdk25
-    podman
-    apptainer
+    # --- Networking / VPN ---
+    gpclient
+    iwd
+    networkmanager-openconnect
+    nextdns
+    tailscale
+    (pkgs.writeShellScriptBin "wwu-vpn" ''
+      export QT_QPA_PLATFORM=xcb
+      export QT_XCB_GL_INTEGRATION=none
+      export QTWEBENGINE_CHROMIUM_FLAGS="--disable-gpu"
+      exec ${
+        inputs.openconnect-sso.packages.${pkgs.system}.openconnect-sso
+      }/bin/openconnect-sso --server remotevpn.wwu.edu "$@"
+    '')
 
-    overskride
-    bluez-tools
+    # --- File Sync / Storage ---
+    fuse3
+    gvfs
+    nextcloud-client
+    nextcloud35
+    ntfs3g
+    rclone
+
+    # --- System / Hardware ---
+    baobab
     bluez
-    gnumake
-    sratoolkit
-    gparted-full
-    bitwarden-cli
-    libglut
-    gcc
-    gcc-unwrapped
+    bluez-tools
     cryptsetup
-    kdePackages.kmail
-    kdePackages.kontact
-    kdePackages.mailcommon
-    kdePackages.kmail-account-wizard
-    kdePackages.mbox-importer
-    kdePackages.mailimporter
-    kdePackages.akonadi-import-wizard
-
-    steam
+    efibootmgr
+    gparted-full
+    libinput # libinput library
+    libinput-gestures # touchpad gestures via libinput
+    lm_sensors # system sensors
     openrgb
-    ffmpeg-full
-    dpkg
-    nix-ld
-    wine64
-    winetricks
-    wine-wayland
-    libgccjit
-    home-manager
+    overskride
+    pciutils # pci utils
+    powertop
+    usbutils
+
+    # --- Audio ---
     alsa-ucm-conf
     alsa-utils
     helvum
-    qpwgraph
+    pavucontrol
     pipewire
+    qpwgraph
     wireplumber
 
-    btop
-    btop-cuda
-    nvtopPackages.full
-    hyprland
-    wget
-    git
-    blast
-
-    inputs.nixvim
-    pavucontrol
-
-    efibootmgr
-    htop
-    racket
-    zip
-    gzip
-    rar
-    powertop
-    thunderbird
-    yazi
-    gh
-    gimp
-    conda
-    man-pages-posix
-    adbtuifm
-    usbutils
-    zip
-    unzip
-    networkmanager-openconnect
+    # --- Development / Toolchain ---
     gcc
     gcc-unwrapped
-    python312Packages.pyqt6
     glibc
-    iwd
+    gnumake
+    home-manager
+    jdk25
+    libgccjit
+    nix-ld
+    racket
+    zlib
 
-    gpclient
-    gtk3
-    adwaita-icon-theme
-    fiji
-    qbittorrent
-    chromium
+    # --- Containers / Virtualization ---
+    apptainer
+    podman
 
+    # --- Python ---
+    python312Packages.pyqt6
     python312Packages.zstd
-    python313Packages.pybigwig
     python313
+    python313Packages.matplotlib
     python313Packages.opencv-python
-    python313Packages.seaborn
-    python313
+    python313Packages.pybigwig
+    python313Packages.pyinstaller
+    python313Packages.qrcode
     python313Packages.requests
+    python313Packages.seaborn
     python313Packages.simpleaudio
     python313Packages.tornado
     python313Packages.types-beautifulsoup4
-    python313Packages.qrcode
-    python313Packages.pyinstaller
-    python313Packages.matplotlib
-    zoom-us
-    kdePackages.kpmcore
-    libinput-gestures # actions touchpad gestures using libinput
-    libinput # libinput library
-    lm_sensors # system sensors
-    pciutils # pci utils
-    kdePackages.kpmcore
-    nextdns
 
+    # --- R / Bioinformatics ---
+    R
+    blast
+    fiji
     rPackages.DESeq2
     rPackages.ggplot2
-    R
-    zlib
-    mysql84
-    (pkgs.rstudioWrapper.override {
-      packages = with pkgs.rPackages; [
-        ggplot2
-        dplyr
-        DESeq2
-        xts
-      ];
-    })
+    sratoolkit
 
+    # --- KDE / Mail ---
+    kdePackages.akonadi-import-wizard
+    kdePackages.kmail
+    kdePackages.kmail-account-wizard
+    kdePackages.kontact
+    kdePackages.kpmcore
+    kdePackages.mailcommon
+    kdePackages.mailimporter
+    kdePackages.mbox-importer
+
+    # --- Desktop / Wayland / Theming ---
+    adwaita-icon-theme
+    glib-networking
+    gtk3
+    hyprland
+    qt6.qtwayland
+
+    # --- Gaming ---
+    steam
+    wine-wayland
+    wine64
+    winetricks
+
+    # --- Multimedia ---
+    ffmpeg-full
+
+    # --- Productivity / Utilities ---
+    adbtuifm
+    bitwarden-cli
+    btop
+    btop-cuda
+    chromium
+    dpkg
+    exiftool
+    gh
+    gimp
+    git
+    gzip
+    htop
+    man-pages-posix
+    nvtopPackages.full
+    qbittorrent
+    rar
+    thunderbird
+    unzip
+    wget
+    yazi
+    zip
+    zoom-us
+
+    # --- Editors ---
+    inputs.nixvim
+
+    # # --- Databases ---
+    # mysql84
   ];
-  services.mysql = {
-    enable = true;
-    package = pkgs.mysql84;
-  };
-
   programs = {
 
     kdeconnect.enable = true;
