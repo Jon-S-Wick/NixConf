@@ -76,10 +76,10 @@
     ];
     kernelParams = [
       "quiet"
-      "nowatchdog"
+      # "nowatchdog"
       "mitigations=off"
-      "pcie_aspm=force"
-      "pcie_aspm.policy=powersave"
+      # "pcie_aspm=force"
+      # "pcie_aspm.policy=powersave"
       "amdgpu.gpu_recovery=1"
 
       "splash"
@@ -140,7 +140,7 @@
     };
     nvidia = {
       modesetting.enable = true;
-      open = false;
+      open = true;
       nvidiaSettings = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
       powerManagement.enable = true;

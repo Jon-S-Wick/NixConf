@@ -280,7 +280,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = "${pkgs.coreutils}/bin/sh -c 'echo 25769803776 > /sys/power/image_size'";
+        ExecStart = "${pkgs.bash}/bin/sh -c 'echo 25769803776 > /sys/power/image_size'";
       };
     };
   };
