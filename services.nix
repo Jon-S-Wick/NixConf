@@ -72,6 +72,8 @@ in
         };
       };
     };
+    snap.enable = true;
+
     tailscale.enable = true;
     gvfs.enable = true;
     # adguardhome.enable = true;

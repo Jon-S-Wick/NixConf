@@ -64,8 +64,8 @@
     };
     #       consoleLogLevel = 3;
     #
-    # kernelPackages = pkgs.linuxPackages_zen;
-    kernelPackages = pkgs.linuxPackages_testing;
+    kernelPackages = pkgs.linuxPackages_zen;
+    # kernelPackages = pkgs.linuxPackages_latest;
     initrd = {
       compressor = "zstd";
       kernelModules = [ ];
@@ -142,7 +142,7 @@
       modesetting.enable = true;
       open = true;
       nvidiaSettings = true;
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
+      package = config.boot.kernelPackages.nvidiaPackages.latest;
       powerManagement.enable = true;
       # powerManagement.cpuFreqGovernor = "powersave";
       # powerManagement.cpuFreqOnAC = "performance";

@@ -87,13 +87,13 @@
     python313Packages.tornado
     python313Packages.types-beautifulsoup4
 
-    # --- R / Bioinformatics ---
+    # # --- R / Bioinformatics ---
     R
-    blast
-    fiji
-    rPackages.DESeq2
-    rPackages.ggplot2
-    sratoolkit
+    # blast
+    # fiji
+    # rPackages.DESeq2
+    # rPackages.ggplot2
+    # sratoolkit
 
     # --- KDE / Mail ---
     kdePackages.akonadi-import-wizard

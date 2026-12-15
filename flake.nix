@@ -24,6 +24,8 @@
       url = "github:nix-community/nixvim";
       # inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-snapd.url = "github:nix-community/nix-snapd";
+    nix-snapd.inputs.nixpkgs.follows = "nixpkgs";
 
     # nixvim = {
     #   url = "github:nix-community/nixvim";
@@ -145,6 +147,7 @@
         modules = [
           ./configuration.nix
           inputs.anyconnect-webauth.nixosModules.default
+          inputs.nix-snapd.nixosModules.default
 
           (
             { pkgs, ... }:
