@@ -50,7 +50,7 @@ in
         accent = "blue";
         font = "Noto Sans";
         fontSize = "9";
-        background = "${./train_and_lake.png}";
+        background = "${../train_and_lake.png}";
         loginBackground = true;
       };
     })
@@ -62,22 +62,19 @@ in
     # lidUnswitch
   ];
   services = {
-
     anyconnect-webauth = {
       enable = true;
-      connections = {
-        work = {
-          gateway = "remotevpn.wwu.edu";
-          connectionName = "Work VPN"; # optional, defaults to the attribute name
-        };
+      connections.work = {
+        gateway = "remotevpn.wwu.edu";
+        connectionName = "Work VPN";
       };
     };
-    snap.enable = true;
 
+    snap.enable = true;
     tailscale.enable = true;
     gvfs.enable = true;
-    # adguardhome.enable = true;
     gnome.gnome-keyring.enable = true;
+
     howdy = {
       enable = true;
       control = "sufficient";
@@ -93,6 +90,7 @@ in
         };
       };
     };
+
     printing.enable = true;
     avahi = {
       enable = true;
@@ -103,13 +101,13 @@ in
     linux-enable-ir-emitter.enable = true;
     nextdns.enable = true;
     thermald.enable = true;
-    # supergfxd.enable = true;
     libinput.enable = true;
     blueman.enable = true;
     upower.enable = true;
     desktopManager.plasma6.enable = true;
     teamviewer.enable = true;
     asusd.enable = true;
+
     auto-cpufreq = {
       enable = true;
       settings = {
@@ -125,39 +123,15 @@ in
         };
       };
     };
+
     power-profiles-daemon.enable = false;
     flatpak.enable = true;
     openssh.enable = true;
 
-    tlp = {
-      enable = false;
-      settings = {
-        CPU_SCALING_GOVERNOR_ON_AC = "performance";
-        CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+    tlp.enable = false;
 
-        CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
-        CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
+    xserver.enable = true;
 
-        CPU_MIN_PERF_ON_AC = 0;
-        CPU_MAX_PERF_ON_AC = 90;
-        CPU_MIN_PERF_ON_BAT = 0;
-        CPU_MAX_PERF_ON_BAT = 15;
-        USB_AUTOSUSPEND = 1;
-        USB_EXCLUDE_AUDIO = 1;
-        USB_EXCLUDE_PHONE = 1;
-      };
-    };
-    xserver = {
-      enable = true;
-      videoDrivers = [
-        "nvidia"
-        "amdgpu"
-        "modesetting"
-      ];
-
-    };
-
-    # pulseaudio.enable = false;
     pipewire = {
       enable = true;
       alsa = {
@@ -165,26 +139,16 @@ in
         support32Bit = true;
       };
       pulse.enable = true;
-      wireplumber = {
-        enable = true;
-      };
+      wireplumber.enable = true;
       audio.enable = true;
       jack.enable = false;
-      # extraConfig.pipewire."10-low-latency" = {
-      #   "context.properties" = {
-      #     "default.clock.rate" = 48000;
-      #     "default.clock.quantum" = 256;
-      #     "default.clock.min-quantum" = 256;
-      #     "default.clock.max-quantum" = 256;
-      #   };
-      # };
     };
 
     dbus = {
-
       enable = true;
       packages = [ pkgs.kdePackages.kpmcore ];
     };
+
     udisks2 = {
       enable = true;
       mountOnMedia = true;
@@ -193,56 +157,34 @@ in
     displayManager = {
       sddm = {
         enable = true;
-        wayland = {
-          enable = true;
-          # compositor = "kwin";
-        };
-
-        # package = pkgs.libsForQt5.sddm;
+        wayland.enable = true;
         extraPackages = with pkgs; [
           kdePackages.sddm
           kdePackages.qtmultimedia
           kdePackages.sddm-kcm
-          kdePackages.sddm
           sddm-astronaut
           catppuccin-sddm
-
         ];
         theme = "catppuccin-mocha-blue";
-        settings = {
-          Theme = {
-            # Current = "Sakura";
-            # CurrentPreset = "Sakura";
-          };
-        };
       };
       sessionPackages = [ pkgs.hyprland ];
-
     };
+
     kanata = {
       enable = true;
-      # systemd.services.kanata-misc = {
-      #   wantedBy = [ "graphical-session.target" ];
-      #   after = [ "graphical-session.target" ];
-      # };
+      keyboards.misc.config = ''
+        (defsrc
+          caps
+        )
 
-      keyboards = {
-        "misc".config = ''
-                    
-          (defsrc
-            caps
-          )
+        (defalias
+          escctrl (tap-hold 100 100 esc lmet)
+        )
 
-          (defalias
-            escctrl  (tap-hold 100 100 esc lmet)
-
-          )
-
-          (deflayer base
-            @escctrl
-          )
-        '';
-      };
+        (deflayer base
+          @escctrl
+        )
+      '';
     };
   };
   systemd.services = {
@@ -287,16 +229,17 @@ in
     };
   };
 
-  services.udev.extraRules =
+  services.udev.extraRules = lib.mkAfter (
     let
       systemctl = "${pkgs.systemd}/bin/systemctl";
     in
     ''
       # Trigger howdy camera symlink update when Logitech webcam is added/removed
       ACTION=="add|remove", SUBSYSTEM=="video4linux", KERNEL=="video[0-9]*", ATTR{index}=="0", ENV{ID_VENDOR_ID}=="046d", ENV{ID_MODEL_ID}=="081b", RUN+="${systemctl} --no-block start update-howdy-cam.service"
-    '';
+    ''
+  );
 
-  #Remove radeon from also settings
+  # Remove Radeon HDA audio device from WirePlumber.
   environment.etc."wireplumber/main.lua.d/60-disable-radeon-hda.lua".text = ''
     rule = {
       matches = {
